@@ -283,6 +283,18 @@ function entityView(sig){
     h+=sec('Detalle por curso y '+child+' – '+LV[L].name, tabs('mx'+L,cursos.map(short),panes));
   });
   h+=sec('Mejores estudiantes – Top 3 y mejores del nivel', d.top.map((t,i)=>T(t.t?t:{...t,t:['Top 3 por curso','Mejores 5 de primaria','Mejores 5 de secundaria','Top 3 general'][i]||''},{noheat:true})).join(''));
+  {
+    const pool=(isU?SIGS:[sig]).flatMap(s=>D[s].mejores.map(x=>({...x,campo:s})));
+    const h100=pool.filter(x=>isn(x.nota)&&x.nota>=99.995).sort((a,b)=>(a.nivel<b.nivel?1:-1)||String(a.curso).localeCompare(String(b.curso))||a.campo.localeCompare(b.campo)||String(a.colegio).localeCompare(String(b.colegio))||String(a.est).localeCompare(String(b.est)));
+    const grp={}; h100.forEach(x=>{const k=x.campo+'|'+x.colegio+'|'+x.curso; grp[k]=(grp[k]||0)+1});
+    const mxg=Math.max(0,...Object.values(grp));
+    const tl=[['Estudiantes con nota 100',h100.length],['En Primaria',h100.filter(x=>x.nivel==='PRI').length],['En Secundaria',h100.filter(x=>x.nivel==='SEC').length]];
+    if(isU) SIGS.forEach(s=>tl.push(['Campo '+s,h100.filter(x=>x.campo===s).length]));
+    const t100={h:['N.º',...(isU?['Campo']:[]),'Colegio','Curso','Estudiante','Paralelo','Nota final'],r:h100.map((x,i)=>[i+1,...(isU?[x.campo]:[]),x.colegio,x.curso,x.est,x.par,x.nota])};
+    h+=sec('Estudiantes con nota 100 – '+(isU?'toda la unión':'campo '+sig)+' ('+h100.length+')',
+      tiles(tl)+(h100.length?tbl(t100,{noheat:true}):'<div class="empty">No hay estudiantes con nota 100 en los registros de mejores notas.</div>')+
+      '<div class="note">Incluye a todos los estudiantes con 100 registrados en las mejores notas por colegio y curso, aunque no aparezcan en el Top 3. '+(mxg<5?'En ningún colegio y curso hay 5 estudiantes con 100 (máximo '+mxg+'), por lo que la lista está completa.':'Hay colegios y cursos con 5 estudiantes con 100; podrían existir más no registrados.')+'</div>');
+  }
   // mejores notas
   const rec=d.mejores.slice().sort((a,b)=>(a.nivel<b.nivel?1:-1)||(String(a.curso).localeCompare(String(b.curso)))||String(a.campo||'').localeCompare(String(b.campo||''))||String(a.colegio).localeCompare(String(b.colegio))||(a.puesto-b.puesto));
   const mt={h:['Curso',...(isU?['Campo']:[]),'Colegio','Puesto','Estudiante','Paralelo','Nota final'],r:rec.map(x=>[x.curso,...(isU?[x.campo]:[]),x.colegio,x.puesto,x.est,x.par,x.nota])};

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard de resultados – Primaria y Secundaria</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#1F3864;--blue:#2E75B6;--bg:#F3F6FA;--card:#fff;--line:#DCE3EC;--tx:#1d2733;--mut:#5d6b7c;--g:#2E9E5B;--r:#D9534F;--a:#E8A33D;
+--l0:#F4B8B4;--l1:#FFE4A6;--l2:#C9E7B5;--l3:#8FD3A6;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 24px 0}
+header h1{margin:0;font-size:22px;letter-spacing:.3px}
+header .sub{opacity:.85;margin-top:2px;font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.meta{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:8px;font-size:13px;margin-bottom:8px}
+.meta input{width:64px;padding:3px 6px;border-radius:5px;border:0;font-size:14px;text-align:center}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px;position:sticky;top:0}
+nav button{background:transparent;color:#cfe0f5;border:0;padding:10px 16px;font-size:14px;cursor:pointer;border-radius:8px 8px 0 0}
+nav button.on{background:var(--bg);color:var(--navy);font-weight:600}
+nav button:hover:not(.on){background:rgba(255,255,255,.12)}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 40px}
+section{display:none}section.on{display:block}
+h2{font-size:18px;margin:6px 0 12px;color:var(--navy)}
+h3{font-size:15px;margin:0 0 8px;color:var(--navy)}
+.grid{display:grid;gap:14px}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.k4,.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.k2{grid-template-columns:1fr}}
+@media(max-width:520px){.k4,.k3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.kpi .lab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:30px;font-weight:700;color:var(--navy);margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi .val.sm{font-size:17px;line-height:1.25;margin:6px 0}
+.kpi .foot{font-size:12px;color:var(--mut)}
+.up{color:var(--g)}.down{color:var(--r)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.b0{background:var(--l0);color:#7a1d17}.b1{background:var(--l1);color:#6b4a00}.b2{background:var(--l2);color:#1f5b1b}.b3{background:var(--l3);color:#0d4d28}
+.ch{position:relative;height:320px}.ch.tall{height:420px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:var(--navy);color:#fff;font-weight:600;font-size:12.5px;position:sticky;top:0}
+th.s{cursor:pointer}th.s:hover{background:var(--blue)}
+td:first-child,th:first-child{text-align:left}
+tr.tot td{font-weight:700;background:#EAF0F8}
+tr.nn td{color:var(--mut);font-size:13px}
+.tl{text-align:left!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:6px 12px;cursor:pointer;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--navy);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools label{font-size:13px;color:var(--mut)}
+select,input[type=search]{padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;color:var(--tx)}
+input[type=search]{min-width:200px}
+.concl li{margin:6px 0}
+.concl{list-style:none;padding:0;margin:0}
+.pod{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.pod{grid-template-columns:1fr}}
+.medal{border-radius:12px;padding:14px;text-align:center;border:1px solid var(--line);background:linear-gradient(#fff,#f7fafc)}
+.medal .n{font-size:32px;font-weight:800;color:var(--navy)}
+.medal .pl{font-size:26px}
+.medal .nm{font-weight:600;margin:4px 0}
+.medal .cl{color:var(--mut);font-size:12.5px}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;font-size:12px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.bar{height:8px;border-radius:4px;background:#e6ecf4;overflow:hidden;min-width:70px}
+.bar>i{display:block;height:100%;background:var(--blue)}
+.ok{color:var(--g);font-weight:700}.rev{color:var(--r);font-weight:700}
+.empty{color:var(--mut);padding:18px;text-align:center}
+footer{max-width:1280px;margin:0 auto;padding:0 20px 30px;color:var(--mut);font-size:12px}
+@media print{nav,.tools,.meta{display:none}section{display:block!important;page-break-before:always}header{padding-bottom:12px}.ch{height:300px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1 id="ttl">Resultados de la unión</h1><div class="sub" id="sub"></div></div>
+  <div class="meta">Meta institucional (%): <input id="meta" type="number" min="0" max="100" step="1"><span style="opacity:.8">cambia la brecha y las materias bajo la meta</span></div>
+ </div>
+ <nav id="nav"></nav>
+</header>
+<main>
+<section id="resumen"></section>
+<section id="cursos"></section>
+<section id="primaria"></section>
+<section id="secundaria"></section>
+<section id="estudiantes"></section>
+<section id="control"></section>
+</main>
+<footer id="foot"></footer>
+<script>
+const D={"cfg":{"union":"UNION BOLIVIANA ","sigla":"UB","g26":2026,"g25":2025,"meta":70,"scale":[{"desde":0,"hasta":49.9,"nombre":"En desarrollo"},{"desde":50,"hasta":69.9,"nombre":"En desarrollo aceptable"},{"desde":70,"hasta":84.9,"nombre":"En desarrollo óptimo"},{"desde":85,"hasta":100,"nombre":"Desarrollo pleno"}],"matPri":["LENGUAJE","INGLÉS","CIENCIAS SOCIALES","TÉCNICA TECNOLOGÍA","EDUCACIÓN BÍBLICA","CIENCIAS NATURALES","MATEMÁTICA"],"matSec":["MATEMÁTICA","EDUCACIÓN BÍBLICA","CIENCIAS SOCIALES","FÍSICA","LENGUAJE","QUÍMICA","BIOLOGÍA","INGLÉS","PSICOLOGÍA / FILOSOFÍA"]},"pri":{"nombre":"PRIMARIA","cursos":["4to Pri","5to Pri","6to Pri"],"mats":["LENGUAJE","INGLÉS","CIENCIAS SOCIALES","TÉCNICA TECNOLOGÍA","EDUCACIÓN BÍBLICA","CIENCIAS NATURALES","MATEMÁTICA"],"a26":[[65.6,67.74,57.33],[53.8,50.96,47.07],[59.77,65.32,67.08],[66.57,68.1,59.78],[74.54,85.64,77.57],[70.78,72.04,72.15],[41.68,35.35,40.47]],"a26p":[63.56,50.61,64.06,64.82,79.25,71.66,39.17],"a26f":[61.82,63.59,60.21],"a26fp":61.87,"a25":[[63.53,42.17,70.59],[63.88,46.3,63.9],[72.73,64.74,60.69],[null,null,null],[82.04,68.77,80.78],[75.05,56.94,77.47],[45.91,46.98,37.18]],"a25p":[58.76,58.03,66.05,null,77.2,69.82,43.36],"a25f":[67.19,54.32,65.1],"a25fp":62.2,"v":[[2.07,25.57,-13.26],[-10.08,4.66,-16.83],[-12.97,0.58,6.39],[null,null,null],[-7.5,16.87,-3.21],[-4.27,15.1,-5.31],[-4.24,-11.63,3.29]],"vp":[4.8,-7.42,-2.0,null,2.05,1.84,-4.19],"vf":[-6.16,8.52,-4.82],"vfp":-0.82,"n26":[1465,1454,1529],"n25":[1305,1368,1344],"nt26":4448,"nt25":4017,"nota":"La variación solo usa las materias con dato en ambas gestiones (las materias nuevas no entran en la comparación)."},"sec":{"nombre":"SECUNDARIA","cursos":["1ro Sec","2do Sec","3ro Sec","4to Sec","5to Sec","6to Sec"],"mats":["MATEMÁTICA","EDUCACIÓN BÍBLICA","CIENCIAS SOCIALES","FÍSICA","LENGUAJE","QUÍMICA","BIOLOGÍA","INGLÉS","PSICOLOGÍA / FILOSOFÍA"],"a26":[[52.88,54.42,51.68,57.08,61.09,60.13],[75.79,86.1,92.24,90.81,91.7,92.8],[67.36,71.01,68.56,80.06,85.11,87.25],[47.9,42.48,50.37,55.44,62.52,64.31],[72.63,59.52,70.4,71.64,86.38,75.55],[78.0,62.98,65.9,65.87,71.44,75.88],[52.49,52.75,60.92,57.1,54.62,74.52],[49.9,36.78,38.43,41.87,39.22,48.64],[70.12,72.83,68.36,63.01,68.51,85.63]],"a26p":[56.22,88.24,76.56,53.84,72.69,70.01,58.73,42.47,71.41],"a26f":[63.01,59.87,62.99,64.77,68.95,73.86],"a26fp":65.57,"a25":[[61.16,59.8,53.3,47.57,48.32,38.66],[75.83,87.36,89.01,83.44,81.66,77.56],[72.98,61.38,65.38,66.99,53.17,75.24],[74.76,52.13,64.71,52.27,56.4,70.1],[62.88,73.56,76.5,77.63,76.1,68.14],[64.11,47.12,54.69,49.28,53.86,63.09],[64.7,65.48,76.88,67.32,57.0,69.55],[62.9,43.53,74.92,67.35,60.63,51.65],[62.07,72.34,79.93,50.41,54.71,82.03]],"a25p":[51.47,82.48,65.86,61.73,72.47,55.36,66.82,60.16,66.92],"a25f":[66.82,62.52,70.59,62.47,60.21,66.22],"a25fp":64.81,"v":[[-8.27,-5.38,-1.62,9.51,12.77,21.48],[-0.04,-1.27,3.23,7.37,10.04,15.25],[-5.62,9.63,3.18,13.07,31.93,12.01],[-26.86,-9.65,-14.34,3.17,6.12,-5.79],[9.75,-14.04,-6.1,-5.99,10.28,7.41],[13.88,15.86,11.21,16.6,17.58,12.79],[-12.21,-12.72,-15.96,-10.21,-2.38,4.97],[-13.0,-6.76,-36.48,-25.47,-21.41,-3.01],[8.05,0.48,-11.56,12.6,13.81,3.6]],"vp":[4.75,5.76,10.7,-7.89,0.22,14.65,-8.09,-17.69,4.49],"vf":[-3.82,-2.65,-7.61,2.29,8.75,7.63],"vfp":0.77,"n26":[1902,1839,1843,1917,1732,1694],"n25":[1653,1683,1654,1591,1576,1588],"nt26":10927,"nt25":9745,"nota":"La variación solo usa las materias con dato en ambas gestiones (las materias nuevas no entran en la comparación)."},"comp":[{"curso":"4TO DE PRIMARIA","n26":1465,"n25":1305,"p26":61.82,"p25":67.19,"var":-6.16},{"curso":"5TO DE PRIMARIA","n26":1454,"n25":1368,"p26":63.59,"p25":54.32,"var":8.52},{"curso":"6TO DE PRIMARIA","n26":1529,"n25":1344,"p26":60.21,"p25":65.1,"var":-4.82},{"curso":"1RO DE SECUNDARIA","n26":1902,"n25":1653,"p26":63.01,"p25":66.82,"var":-3.82},{"curso":"2DO DE SECUNDARIA","n26":1839,"n25":1683,"p26":59.87,"p25":62.52,"var":-2.65},{"curso":"3RO DE SECUNDARIA","n26":1843,"n25":1654,"p26":62.99,"p25":70.59,"var":-7.61},{"curso":"4TO DE SECUNDARIA","n26":1917,"n25":1591,"p26":64.77,"p25":62.47,"var":2.29},{"curso":"5TO DE SECUNDARIA","n26":1732,"n25":1576,"p26":68.95,"p25":60.21,"var":8.75},{"curso":"6TO DE SECUNDARIA","n26":1694,"n25":1588,"p26":73.86,"p25":66.22,"var":7.63},{"curso":"NIVEL PRIMARIA","n26":4448,"n25":4017,"p26":61.87,"p25":62.2,"var":-0.82},{"curso":"NIVEL SECUNDARIA","n26":10927,"n25":9745,"p26":65.57,"p25":64.81,"var":0.77},{"curso":"UNIÓN (GENERAL)","n26":15375,"n25":13762,"p26":63.72,"p25":63.5,"var":-0.03}],"notaC":"El promedio de cada nivel es el promedio de sus cursos. El promedio general de la unión es el promedio simple de los dos niveles; el N.º de estudiantes es solo informativo.","mats":[{"nivel":"PRIMARIA","fuerte":"EDUCACIÓN BÍBLICA","pf":79.25,"debil":"MATEMÁTICA","pd":39.17,"bajo":"5 de 7"},{"nivel":"SECUNDARIA","fuerte":"EDUCACIÓN BÍBLICA","pf":88.24,"debil":"INGLÉS","pd":42.47,"bajo":"4 de 9"}],"top":{"cursos":[{"nivel":"PRIMARIA","curso":"4TO DE PRIMARIA","puesto":1,"nombre":"CHAVEZ MENDOZA VALENTINA JHOSELIN","colegio":"LA PAZ MIRAFLORES (MBON)","par":"B","nota":97.14},{"nivel":"PRIMARIA","curso":"4TO DE PRIMARIA","puesto":2,"nombre":"CARDONA JIMENEZ DANNA SOFIA","colegio":"MONTERO (MOB)","par":"A","nota":96.31},{"nivel":"PRIMARIA","curso":"4TO DE PRIMARIA","puesto":3,"nombre":"ARCANI ESCOBAR VLADIMIR FARID","colegio":"DOMINGO FAUSTINO SARMIENTO (MBC)","par":"A","nota":96.19},{"nivel":"PRIMARIA","curso":"5TO DE PRIMARIA","puesto":1,"nombre":"CAYO AROJA GIANFRANKO RUBEN","colegio":"QUILLACOLLO (MBC)","par":"B","nota":99.04},{"nivel":"PRIMARIA","curso":"5TO DE PRIMARIA","puesto":2,"nombre":"PADILLA CONTRERAS BRIANA","colegio":"LA PAZ MIRAFLORES (MBON)","par":"B","nota":98.1},{"nivel":"PRIMARIA","curso":"5TO DE PRIMARIA","puesto":3,"nombre":"LEON LOBO VALERIA","colegio":"SANTA CRUZ (MOB)","par":"C","nota":98.09},{"nivel":"PRIMARIA","curso":"6TO DE PRIMARIA","puesto":1,"nombre":"CHAVEZ ALCON BRISA NAZARENA","colegio":"FRANZ TAMAYO (MBOS)","par":"A","nota":96.2},{"nivel":"PRIMARIA","curso":"6TO DE PRIMARIA","puesto":2,"nombre":"VARGAS CHUQUIMIA OSCAR ABDIEL","colegio":"LA PAZ MIRAFLORES (MBON)","par":"A","nota":96.19},{"nivel":"PRIMARIA","curso":"6TO DE PRIMARIA","puesto":2,"nombre":"LLEMPEN TELLEZ THIAGO ALEXIS","colegio":"LA PAZ MIRAFLORES (MBON)","par":"A","nota":96.19},{"nivel":"SECUNDARIA","curso":"1RO DE SECUNDARIA","puesto":1,"nombre":"VALVERDE MARIACA SAHID ALEX","colegio":"PLAN 3000 (MOB)","par":"B","nota":96.67},{"nivel":"SECUNDARIA","curso":"1RO DE SECUNDARIA","puesto":2,"nombre":"MAMANI CORA KEVIN CLAUDIO","colegio":"SAN JOSE (MBON)","par":"A","nota":96.58},{"nivel":"SECUNDARIA","curso":"1RO DE SECUNDARIA","puesto":3,"nombre":"KAPA HUANCA MELANI ESTHER","colegio":"HARRY PITTMAN (MBON)","par":"C","nota":96.3},{"nivel":"SECUNDARIA","curso":"2DO DE SECUNDARIA","puesto":1,"nombre":"VILLALBA YUJRA BENJAMIN","colegio":"LA PAZ MIRAFLORES (MBON)","par":"B","nota":98.89},{"nivel":"SECUNDARIA","curso":"2DO DE SECUNDARIA","puesto":2,"nombre":"COLQUE LAYME LUZ ANDREA","colegio":"MONTERO (MOB)","par":"A","nota":96.76},{"nivel":"SECUNDARIA","curso":"2DO DE SECUNDARIA","puesto":3,"nombre":"OLIDEN RIVAS RENATA ISABELLA","colegio":"LA PAZ MIRAFLORES (MBON)","par":"A","nota":95.19},{"nivel":"SECUNDARIA","curso":"3RO DE SECUNDARIA","puesto":1,"nombre":"AGUILAR ROJAS ANDRES ALEJANDRO","colegio":"LA PAZ MIRAFLORES (MBON)","par":"B","nota":100},{"nivel":"SECUNDARIA","curso":"3RO DE SECUNDARIA","puesto":2,"nombre":"GUTIERREZ CATALDI ALEJANDRO GAEL","colegio":"LA PAZ MIRAFLORES (MBON)","par":"B","nota":98.89},{"nivel":"SECUNDARIA","curso":"3RO DE SECUNDARIA","puesto":2,"nombre":"GOMEZ VARGAS LUCIANA","colegio":"SANTA CRUZ (MOB)","par":"B","nota":98.89},{"nivel":"SECUNDARIA","curso":"4TO DE SECUNDARIA","puesto":1,"nombre":"COLODRO SORIA GALVARRO ISABELA","colegio":"SANTA CRUZ (MOB)","par":"C","nota":100},{"nivel":"SECUNDARIA","curso":"4TO DE SECUNDARIA","puesto":2,"nombre":"SOLIS GREGORIO ANA DANIELA","colegio":"PUERTO QUIJARRO (MOB)","par":"A","nota":99.08},{"nivel":"SECUNDARIA","curso":"4TO DE SECUNDARIA","puesto":3,"nombre":"MAMANI TANCARA RODRIGO JOSUE","colegio":"ELENA G. WHITE (MBC)","par":"A","nota":98.89},{"nivel":"SECUNDARIA","curso":"5TO DE SECUNDARIA","puesto":1,"nombre":"TIÑINI MAMANI ALVARO JHONATAN","colegio":"LOS ANDES (MBON)","par":"A","nota":100},{"nivel":"SECUNDARIA","curso":"5TO DE SECUNDARIA","puesto":2,"nombre":"VARGAS UREÑA PAULA VALENTINA","colegio":"COCHABAMBA (MBC)","par":"A","nota":98.89},{"nivel":"SECUNDARIA","curso":"5TO DE SECUNDARIA","puesto":2,"nombre":"LOPEZ POMA ARIANA CELESTE","colegio":"CARANAVI (MBON)","par":"A","nota":98.89},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":1,"nombre":"MAYTA POMA CAMILA LINETH","colegio":"LOS ANDES (MBON)","par":"B","nota":100},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":1,"nombre":"NINA VARGAS IVETTE ANAHI","colegio":"LA PAZ MIRAFLORES (MBON)","par":"A","nota":100},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":1,"nombre":"DAVALOS CARVAJAL JOAN RAQUEL","colegio":"LA PAZ MIRAFLORES (MBON)","par":"C","nota":100}],"pri5":[{"nivel":"PRIMARIA","curso":"5TO DE PRIMARIA","puesto":1,"nombre":"CAYO AROJA GIANFRANKO RUBEN","colegio":"QUILLACOLLO (MBC)","par":"B","nota":99.04},{"nivel":"PRIMARIA","curso":"5TO DE PRIMARIA","puesto":2,"nombre":"PADILLA CONTRERAS BRIANA","colegio":"LA PAZ MIRAFLORES (MBON)","par":"B","nota":98.1},{"nivel":"PRIMARIA","curso":"5TO DE PRIMARIA","puesto":3,"nombre":"LEON LOBO VALERIA","colegio":"SANTA CRUZ (MOB)","par":"C","nota":98.09},{"nivel":"PRIMARIA","curso":"4TO DE PRIMARIA","puesto":4,"nombre":"CHAVEZ MENDOZA VALENTINA JHOSELIN","colegio":"LA PAZ MIRAFLORES (MBON)","par":"B","nota":97.14},{"nivel":"PRIMARIA","curso":"4TO DE PRIMARIA","puesto":5,"nombre":"CARDONA JIMENEZ DANNA SOFIA","colegio":"MONTERO (MOB)","par":"A","nota":96.31}],"sec5":[{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":1,"nombre":"DAVALOS CARVAJAL JOAN RAQUEL","colegio":"LA PAZ MIRAFLORES (MBON)","par":"C","nota":100},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":2,"nombre":"NINA VARGAS IVETTE ANAHI","colegio":"LA PAZ MIRAFLORES (MBON)","par":"A","nota":100},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":3,"nombre":"MAYTA POMA CAMILA LINETH","colegio":"LOS ANDES (MBON)","par":"B","nota":100},{"nivel":"SECUNDARIA","curso":"5TO DE SECUNDARIA","puesto":4,"nombre":"TIÑINI MAMANI ALVARO JHONATAN","colegio":"LOS ANDES (MBON)","par":"A","nota":100},{"nivel":"SECUNDARIA","curso":"4TO DE SECUNDARIA","puesto":5,"nombre":"COLODRO SORIA GALVARRO ISABELA","colegio":"SANTA CRUZ (MOB)","par":"C","nota":100}],"union3":[{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":1,"nombre":"DAVALOS CARVAJAL JOAN RAQUEL","colegio":"LA PAZ MIRAFLORES (MBON)","par":"C","nota":100},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":2,"nombre":"NINA VARGAS IVETTE ANAHI","colegio":"LA PAZ MIRAFLORES (MBON)","par":"A","nota":100},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","puesto":3,"nombre":"MAYTA POMA CAMILA LINETH","colegio":"LOS ANDES (MBON)","par":"B","nota":100}]},"ctrl":[{"nivel":"PRIMARIA","curso":"4TO DE PRIMARIA","esp":7,"act":7,"falt":0,"ant":6,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"PRIMARIA","curso":"5TO DE PRIMARIA","esp":7,"act":7,"falt":0,"ant":6,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"PRIMARIA","curso":"6TO DE PRIMARIA","esp":7,"act":7,"falt":0,"ant":6,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"SECUNDARIA","curso":"1RO DE SECUNDARIA","esp":9,"act":9,"falt":0,"ant":9,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"SECUNDARIA","curso":"2DO DE SECUNDARIA","esp":9,"act":9,"falt":0,"ant":9,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"SECUNDARIA","curso":"3RO DE SECUNDARIA","esp":9,"act":9,"falt":0,"ant":9,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"SECUNDARIA","curso":"4TO DE SECUNDARIA","esp":9,"act":9,"falt":0,"ant":9,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"SECUNDARIA","curso":"5TO DE SECUNDARIA","esp":9,"act":9,"falt":0,"ant":9,"fuera":0,"nest":0,"top":0,"estado":"OK"},{"nivel":"SECUNDARIA","curso":"6TO DE SECUNDARIA","esp":9,"act":9,"falt":0,"ant":9,"fuera":0,"nest":0,"top":0,"estado":"OK"}],"inicio":{"concl":["• La unión obtuvo 63,72 (En desarrollo aceptable) en 2026, 0,03 pts por debajo de 2025 (materias comparables).","• Primaria: 61,87 (En desarrollo aceptable)  |  Secundaria: 65,57 (En desarrollo aceptable).","• Curso con mayor promedio: 6TO DE SECUNDARIA ; curso con menor promedio: 2DO DE SECUNDARIA.","• Materia más fuerte de primaria: EDUCACIÓN BÍBLICA ; de secundaria: EDUCACIÓN BÍBLICA.","• Materias bajo la meta (70%): Primaria 5 de 7 ; Secundaria 4 de 9."],"tiles":{"B6":61.873252078601716,"E6":65.57389242768602,"H6":63.72357225314387,"K6":15375,"B9":-0.8202352110199781,"E9":0.767928828759221,"H9":-0.02615319113037856,"K9":-6.276427746856129,"B12":"6TO DE SECUNDARIA","E12":"2DO DE SECUNDARIA","H12":"EDUCACIÓN BÍBLICA","K12":"EDUCACIÓN BÍBLICA","B15":"CAYO AROJA GIANFRANKO RUBEN (99,04)","E15":"DAVALOS CARVAJAL JOAN RAQUEL (100,00)","H15":"DAVALOS CARVAJAL JOAN RAQUEL (100,00)","K15":"5 de 7  |  4 de 9"}}};
+const fmt=(v,d=2)=>v==null||v===''?'–':Number(v).toLocaleString('es-BO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtI=v=>v==null?'–':Number(v).toLocaleString('es-BO',{maximumFractionDigits:0});
+const sgn=v=>v==null?'–':(v>0?'+':'')+fmt(v);
+const cfg=D.cfg;let META=cfg.meta;
+const LV=cfg.scale;
+function lvIdx(v){if(v==null)return -1;let k=0;LV.forEach((l,i)=>{if(v>=l.desde)k=i});return k}
+const badge=v=>{const k=lvIdx(v);return k<0?'':`<span class="badge b${k}">${LV[k].nombre}</span>`};
+const LVC=['#E57373','#F2B84B','#9CCB7C','#2E9E5B'];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mix(a,b,t){return a.map((x,i)=>Math.round(x+(b[i]-x)*t))}
+function hex(h){return [1,3,5].map(i=>parseInt(h.substr(i,2),16))}
+function score(v){ // escala de color 40/65/90 como en Excel
+ if(v==null)return '';const R=hex('#F8696B'),Y=hex('#FFEB84'),G=hex('#63BE7B');let c;
+ if(v<=40)c=R;else if(v>=90)c=G;else if(v<=65)c=mix(R,Y,(v-40)/25);else c=mix(Y,G,(v-65)/25);
+ return `background:rgb(${c})`}
+function dscore(v){ // variación: rojo – blanco – verde
+ if(v==null)return '';const t=Math.max(-1,Math.min(1,v/15));const W=[255,255,255];
+ const c=t<0?mix(W,hex('#F8696B'),-t):mix(W,hex('#63BE7B'),t);return `background:rgb(${c})`}
+const arrow=v=>v==null?'':v>0.005?'<span class="up">▲ Mejora</span>':v<-0.005?'<span class="down">▼ Baja</span>':'● Igual';
+const dcls=v=>v==null?'':v>=0?'up':'down';
+const COMP=D.comp,LEVELS={primaria:D.pri,secundaria:D.sec};
+const charts={};
+function chart(id,cfgc){if(charts[id])charts[id].destroy();const el=document.getElementById(id);if(!el)return;
+ Chart.defaults.font.family='system-ui,Segoe UI,Arial';charts[id]=new Chart(el.getContext('2d'),cfgc)}
+const metaLine=(n)=>({type:'line',label:'Meta ('+META+')',data:Array(n).fill(META),borderColor:'#C0392B',borderDash:[6,4],pointRadius:0,borderWidth:2,order:0})
+const C26='#1F3864',C25='#9DB7D9';
+const mean=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+
+/* ---------- navegación ---------- */
+const TABS=[['resumen','Resumen'],['cursos','Cursos y niveles'],['primaria','Primaria'],['secundaria','Secundaria'],['estudiantes','Mejores estudiantes'],['control','Control y configuración']];
+const nav=document.getElementById('nav');
+TABS.forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.id=id;b.onclick=()=>show(id);nav.appendChild(b)});
+function show(id){if(!TABS.some(t=>t[0]===id))id='resumen';
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ try{history.replaceState(null,'','#'+id)}catch(e){}
+ RENDER[id]&&RENDER[id]();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- cálculos de la unión (derivados de las tablas del informe) ---------- */
+function belowMeta(L,tag='a26p'){const v=L[tag];return v.filter(x=>x!=null&&x<META).length+' de '+v.filter(x=>x!=null).length}
+function strongest(L){let b=0,w=0;L.a26p.forEach((v,i)=>{if(v>L.a26p[b])b=i;if(v<L.a26p[w])w=i});return {f:L.mats[b],fv:L.a26p[b],d:L.mats[w],dv:L.a26p[w]}}
+const kpi=(lab,val,foot,cls='',sm=false)=>`<div class="card kpi"><div class="lab">${lab}</div><div class="val ${sm?'sm':''} ${cls}">${val}</div><div class="foot">${foot||''}</div></div>`;
+function distLevels(L,tag){const c=[0,0,0,0];L[tag].forEach(r=>r.forEach(v=>{const k=lvIdx(v);if(k>=0)c[k]++}));return c}
+const GEN=COMP[11],PRI=COMP[9],SEC=COMP[10];
+
+/* ---------- RESUMEN ---------- */
+const RENDER={};
+RENDER.resumen=()=>{
+ const sp=strongest(D.pri),ss=strongest(D.sec);
+ const cs=COMP.slice(0,9),best=cs.reduce((a,b)=>b.p26>a.p26?b:a),worst=cs.reduce((a,b)=>b.p26<a.p26?b:a);
+ const t3=D.top.union3[0];
+ document.getElementById('resumen').innerHTML=`
+ <h2>Resumen general – gestión ${cfg.g26} vs ${cfg.g25}</h2>
+ <div class="grid k4">
+  ${kpi('Promedio Primaria '+cfg.g26,fmt(PRI.p26),badge(PRI.p26))}
+  ${kpi('Promedio Secundaria '+cfg.g26,fmt(SEC.p26),badge(SEC.p26))}
+  ${kpi('Promedio general de la unión',fmt(GEN.p26),badge(GEN.p26))}
+  ${kpi('Estudiantes evaluados',fmtI(GEN.n26),'Gestión anterior: '+fmtI(GEN.n25))}
+  ${kpi('Variación Primaria (pts)',sgn(PRI.var),arrow(PRI.var)+' vs '+cfg.g25,dcls(PRI.var))}
+  ${kpi('Variación Secundaria (pts)',sgn(SEC.var),arrow(SEC.var)+' vs '+cfg.g25,dcls(SEC.var))}
+  ${kpi('Variación general (pts)',sgn(GEN.var),arrow(GEN.var)+' (materias comparables)',dcls(GEN.var))}
+  ${kpi('Brecha general vs meta ('+META+'%)',sgn(GEN.p26-META),GEN.p26>=META?'Meta alcanzada':'Por debajo de la meta',dcls(GEN.p26-META))}
+  ${kpi('Curso con mayor promedio',esc(best.curso),fmt(best.p26),'',true)}
+  ${kpi('Curso con menor promedio',esc(worst.curso),fmt(worst.p26),'',true)}
+  ${kpi('Materia más fuerte',`Primaria: ${esc(sp.f)}<br>Secundaria: ${esc(ss.f)}`,fmt(sp.fv)+' | '+fmt(ss.fv),'',true)}
+  ${kpi('Materias bajo la meta',`Primaria ${belowMeta(D.pri)}<br>Secundaria ${belowMeta(D.sec)}`,'materias con promedio < '+META,'',true)}
+ </div>
+ <div class="grid k2" style="margin-top:14px">
+  <div class="card"><h3>Promedio por curso: ${cfg.g26} vs ${cfg.g25}</h3><div class="ch tall"><canvas id="c1"></canvas></div></div>
+  <div class="card"><h3>¿Cómo se distribuyen los resultados?</h3><div class="note" style="margin:-4px 0 6px">Cantidad de promedios materia × curso en cada nivel de desarrollo (${cfg.g26})</div><div class="ch"><canvas id="c2"></canvas></div>
+   <div class="leg">${LV.map((l,i)=>`<span><i style="background:${LVC[i]}"></i>${l.nombre} (${l.desde}${l.hasta!=null?'–'+fmt(l.hasta,1):'+'})</span>`).join('')}</div></div>
+ </div>
+ <div class="grid k2" style="margin-top:14px">
+  <div class="card"><h3>Conclusiones</h3><ul class="concl" id="concl"></ul></div>
+  <div class="card"><h3>Mejor estudiante de la unión</h3><div class="medal"><div class="pl">🏆</div><div class="nm">${esc(t3.nombre)}</div><div class="n">${fmt(t3.nota)}</div><div class="cl">${esc(t3.colegio)} · ${esc(t3.curso)} · paralelo ${esc(t3.par)}</div></div>
+  <div class="note">Mejor de Primaria: ${esc(D.top.pri5[0].nombre)} (${fmt(D.top.pri5[0].nota)}) – ${esc(D.top.pri5[0].colegio)}</div></div>
+ </div>`;
+ concl();
+ chart('c1',{type:'bar',data:{labels:cs.map(c=>c.curso.replace(' DE ',' ').replace('PRIMARIA','Pri').replace('SECUNDARIA','Sec')),datasets:[
+  {label:String(cfg.g26),data:cs.map(c=>c.p26),backgroundColor:C26,order:1},{label:String(cfg.g25),data:cs.map(c=>c.p25),backgroundColor:C25,order:1},metaLine(cs.length)]},
+  options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}}}});
+ const dp=distLevels(D.pri,'a26'),ds=distLevels(D.sec,'a26');
+ chart('c2',{type:'bar',data:{labels:['Primaria','Secundaria'],datasets:LV.map((l,i)=>({label:l.nombre,data:[dp[i],ds[i]],backgroundColor:LVC[i]}))},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true}},plugins:{legend:{display:false}}}});
+};
+function concl(){
+ const sp=strongest(D.pri),ss=strongest(D.sec);
+ const dv=GEN.var;
+ const L=[`La unión obtuvo <b>${fmt(GEN.p26)}</b> (${LV[lvIdx(GEN.p26)].nombre}) en ${cfg.g26}, <b>${fmt(Math.abs(dv))} pts ${dv>=0?'por encima':'por debajo'}</b> de ${cfg.g25} (materias comparables).`,
+ `Primaria: <b>${fmt(PRI.p26)}</b> (${LV[lvIdx(PRI.p26)].nombre}) | Secundaria: <b>${fmt(SEC.p26)}</b> (${LV[lvIdx(SEC.p26)].nombre}).`,
+ `Curso con mayor promedio: <b>${esc(COMP.slice(0,9).reduce((a,b)=>b.p26>a.p26?b:a).curso)}</b>; con menor promedio: <b>${esc(COMP.slice(0,9).reduce((a,b)=>b.p26<a.p26?b:a).curso)}</b>.`,
+ `Materia más fuerte de primaria: <b>${esc(sp.f)}</b>; de secundaria: <b>${esc(ss.f)}</b>. Materia a reforzar: <b>${esc(sp.d)}</b> (primaria) e <b>${esc(ss.d)}</b> (secundaria).`,
+ `Materias bajo la meta (${META}%): Primaria <b>${belowMeta(D.pri)}</b>; Secundaria <b>${belowMeta(D.sec)}</b>.`];
+ document.getElementById('concl').innerHTML=L.map(x=>`<li>• ${x}</li>`).join('')}
+
+/* ---------- CURSOS Y NIVELES ---------- */
+let cursoView='p26',cursoSort=null;
+RENDER.cursos=()=>{
+ const el=document.getElementById('cursos');
+ el.innerHTML=`<h2>Comparación entre cursos y niveles</h2>
+ <div class="tools"><div class="seg" id="cv">${[['p26','Promedio '+cfg.g26],['p25','Promedio '+cfg.g25],['var','Variación (pts)'],['brecha','Brecha vs meta'],['n26','Estudiantes']].map(([k,t])=>`<button data-k="${k}" class="${k===cursoView?'on':''}">${t}</button>`).join('')}</div></div>
+ <div class="card"><div class="ch tall"><canvas id="c3"></canvas></div></div>
+ <div class="card" style="margin-top:14px"><h3>Resumen por curso y nivel <span class="note">(haga clic en un encabezado para ordenar)</span></h3><div class="tw"><table id="tc"></table></div>
+ <div class="note">${esc(D.notaC)}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Materia más fuerte y materia a reforzar por nivel</h3><div class="tw"><table id="tm"></table></div></div>`;
+ el.querySelectorAll('#cv button').forEach(b=>b.onclick=()=>{cursoView=b.dataset.k;RENDER.cursos()});
+ const val=(r,k)=>k==='brecha'?(r.p26==null?null:r.p26-META):r[k];
+ const rows=COMP.map((r,i)=>({...r,i,brecha:val(r,'brecha')}));
+ let rs=rows.slice();if(cursoSort){rs.sort((a,b)=>{const x=a[cursoSort.k],y=b[cursoSort.k];return (typeof x==='string'?x.localeCompare(y):(x??-1e9)-(y??-1e9))*cursoSort.d})}
+ const H=[['curso','Curso / Nivel'],['n26','Estudiantes '+cfg.g26],['n25','Estudiantes '+cfg.g25],['p26','Promedio '+cfg.g26],['_l','Nivel'],['p25','Promedio '+cfg.g25],['_l2','Nivel'],['var','Variación (pts)'],['_t','Tendencia'],['brecha','Brecha vs meta (pts)']];
+ document.getElementById('tc').innerHTML='<thead><tr>'+H.map(([k,t])=>`<th class="${k[0]!=='_'?'s':''}" data-k="${k}">${t}${cursoSort&&cursoSort.k===k?(cursoSort.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr></thead><tbody>'+
+  rs.map(r=>`<tr class="${r.i>=9?'tot':''}"><td>${esc(r.curso)}</td><td>${fmtI(r.n26)}</td><td>${fmtI(r.n25)}</td><td style="${r.i<9?score(r.p26):''}">${fmt(r.p26)}</td><td>${badge(r.p26)}</td><td style="${r.i<9?score(r.p25):''}">${fmt(r.p25)}</td><td>${badge(r.p25)}</td><td class="${dcls(r.var)}">${sgn(r.var)}</td><td>${arrow(r.var)}</td><td class="${dcls(r.brecha)}">${sgn(r.brecha)}</td></tr>`).join('')+'</tbody>';
+ document.querySelectorAll('#tc th.s').forEach(th=>th.onclick=()=>{const k=th.dataset.k;cursoSort=cursoSort&&cursoSort.k===k?{k,d:-cursoSort.d}:{k,d:k==='curso'?1:-1};RENDER.cursos()});
+ const cs=rows.slice(0,9),lab=cs.map(c=>c.curso.replace(' DE ',' ').replace('PRIMARIA','Pri').replace('SECUNDARIA','Sec'));
+ let ds,ttl;
+ if(cursoView==='p26'||cursoView==='p25'){ds=[{label:cursoView==='p26'?String(cfg.g26):String(cfg.g25),data:cs.map(c=>c[cursoView]),backgroundColor:cs.map(c=>LVC[lvIdx(c[cursoView])]),order:1},metaLine(9)]}
+ else if(cursoView==='var'){ds=[{label:'Variación (pts)',data:cs.map(c=>c.var),backgroundColor:cs.map(c=>c.var>=0?'#2E9E5B':'#D9534F')}]}
+ else if(cursoView==='brecha'){ds=[{label:'Brecha vs meta (pts)',data:cs.map(c=>c.brecha),backgroundColor:cs.map(c=>c.brecha>=0?'#2E9E5B':'#D9534F')}]}
+ else ds=[{label:cfg.g26+'',data:cs.map(c=>c.n26),backgroundColor:C26},{label:cfg.g25+'',data:cs.map(c=>c.n25),backgroundColor:C25}];
+ chart('c3',{type:'bar',data:{labels:lab,datasets:ds},options:{responsive:true,maintainAspectRatio:false,scales:{y:(cursoView==='p26'||cursoView==='p25')?{min:0,max:100}:{}},plugins:{legend:{display:cursoView==='n26'||cursoView==='p26'||cursoView==='p25'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw,cursoView==='n26'?0:2)}}}}});
+ document.getElementById('tm').innerHTML='<thead><tr><th>Nivel</th><th>Materia más fuerte</th><th>Promedio</th><th>Materia a reforzar</th><th>Promedio</th><th>Materias bajo la meta ('+META+')</th></tr></thead><tbody>'+
+  [['PRIMARIA',D.pri],['SECUNDARIA',D.sec]].map(([n,L])=>{const s=strongest(L);return `<tr><td>${n}</td><td class="tl">${esc(s.f)}</td><td style="${score(s.fv)}">${fmt(s.fv)}</td><td class="tl">${esc(s.d)}</td><td style="${score(s.dv)}">${fmt(s.dv)}</td><td>${belowMeta(L)}</td></tr>`}).join('')+'</tbody>';
+};
+
+/* ---------- PRIMARIA / SECUNDARIA ---------- */
+const ST={primaria:{g:'a26',det:'all',sort:false},secundaria:{g:'a26',det:'all',sort:false}};
+function renderLevel(key){
+ const L=LEVELS[key],S=ST[key],el=document.getElementById(key),nc=L.cursos.length;
+ const sp=strongest(L);
+ const G={a26:['a26','a26p','a26f','a26fp'],a25:['a25','a25p','a25f','a25fp'],v:['v','vp','vf','vfp']}[S.g];
+ const mat=L[G[0]],prom=L[G[1]],fin=L[G[2]],finp=L[G[3]];
+ const sty=S.g==='v'?dscore:score;
+ el.innerHTML=`<h2>${L.nombre} – promedios por materia y curso</h2>
+ <div class="grid k4">
+  ${kpi('Promedio '+cfg.g26,fmt(L.a26fp),badge(L.a26fp))}
+  ${kpi('Promedio '+cfg.g25,fmt(L.a25fp),badge(L.a25fp))}
+  ${kpi('Variación del nivel (pts)',sgn(L.vfp),arrow(L.vfp)+' (materias comparables)',dcls(L.vfp))}
+  ${kpi('Estudiantes',fmtI(L.nt26),'Gestión anterior: '+fmtI(L.nt25))}
+  ${kpi('Materia más fuerte',esc(sp.f),fmt(sp.fv),'',true)}
+  ${kpi('Materia a reforzar',esc(sp.d),fmt(sp.dv),'',true)}
+  ${kpi('Materias bajo la meta ('+META+')',belowMeta(L),'de '+L.mats.length+' materias',L.a26p.filter(x=>x<META).length>L.mats.length/2?'down':'')}
+  ${kpi('Mejor curso',esc(L.cursos[L.a26f.indexOf(Math.max(...L.a26f))]),fmt(Math.max(...L.a26f)),'',true)}
+ </div>
+ <div class="card" style="margin-top:14px"><div class="tools"><div class="seg" id="g_${key}">${[['a26','Promedio '+cfg.g26],['a25','Promedio '+cfg.g25],['v','Variación (pts)']].map(([k,t])=>`<button data-k="${k}" class="${k===S.g?'on':''}">${t}</button>`).join('')}</div>
+  <span class="note" style="margin:0">Mapa de calor: verde = mejor resultado${S.g==='v'?' (variación: verde sube, rojo baja)':''}. Haga clic en una materia para ver su detalle.</span></div>
+  <div class="tw"><table id="t_${key}"></table></div>
+  <div class="note">${S.g==='v'?esc(L.nota):'Las materias sin dato (–) no se incluyen en promedios ni en la variación.'}</div></div>
+ <div class="grid k2" style="margin-top:14px">
+  <div class="card"><h3>Promedio por materia (nivel): ${cfg.g26} vs ${cfg.g25}</h3><div class="ch tall"><canvas id="a_${key}"></canvas></div></div>
+  <div class="card"><div class="tools" style="margin-bottom:4px"><h3 style="margin:0">Detalle por</h3><select id="d_${key}"><option value="all">Todos los cursos (promedio)</option>${L.cursos.map((c,i)=>`<option value="c${i}">Curso ${esc(c)}</option>`).join('')}${L.mats.map((m,i)=>`<option value="m${i}">Materia: ${esc(m)}</option>`).join('')}</select></div><div class="ch tall"><canvas id="b_${key}"></canvas></div></div>
+ </div>`;
+ // tabla
+ const head=`<thead><tr><th>Materia</th>${L.cursos.map(c=>`<th>${esc(c)}</th>`).join('')}<th>${S.g==='v'?'Variación del nivel':'Promedio '+(S.g==='a26'?cfg.g26:cfg.g25)}</th><th>${S.g==='v'?'Tendencia':'Nivel alcanzado'}</th></tr></thead>`;
+ const mrows=L.mats.map((m,i)=>`<tr><td class="tl"><a href="#" data-m="${i}" style="color:var(--navy);text-decoration:none;font-weight:600">${esc(m)}</a></td>${mat[i].map(v=>`<td style="${sty(v)}">${S.g==='v'?sgn(v):fmt(v)}</td>`).join('')}<td style="${sty(prom[i])};font-weight:700">${S.g==='v'?sgn(prom[i]):fmt(prom[i])}</td><td>${S.g==='v'?arrow(prom[i]):badge(prom[i])}</td></tr>`).join('');
+ const frow=`<tr class="tot"><td>${S.g==='v'?'VARIACIÓN COMPARABLE':'PROMEDIO FINAL'}</td>${fin.map(v=>`<td>${S.g==='v'?sgn(v):fmt(v)}</td>`).join('')}<td>${S.g==='v'?sgn(finp):fmt(finp)}</td><td>${S.g==='v'?arrow(finp):badge(finp)}</td></tr>`;
+ const nrow=S.g==='v'?'':`<tr class="nn"><td>N.º de estudiantes</td>${(S.g==='a26'?L.n26:L.n25).map(v=>`<td>${fmtI(v)}</td>`).join('')}<td>${fmtI(S.g==='a26'?L.nt26:L.nt25)}</td><td></td></tr>`;
+ document.getElementById('t_'+key).innerHTML=head+'<tbody>'+mrows+frow+nrow+'</tbody>';
+ el.querySelectorAll('#g_'+key+' button').forEach(b=>b.onclick=()=>{S.g=b.dataset.k;renderLevel(key)});
+ el.querySelectorAll('#t_'+key+' a[data-m]').forEach(a=>a.onclick=e=>{e.preventDefault();S.det='m'+a.dataset.m;renderLevel(key);document.getElementById('d_'+key).scrollIntoView({behavior:'smooth',block:'center'})});
+ // gráfico A: materias (nivel)
+ const idx=L.mats.map((_,i)=>i).sort((a,b)=>(L.a26p[b]??-1)-(L.a26p[a]??-1));
+ chart('a_'+key,{type:'bar',data:{labels:idx.map(i=>L.mats[i]),datasets:[{label:String(cfg.g26),data:idx.map(i=>L.a26p[i]),backgroundColor:C26},{label:String(cfg.g25),data:idx.map(i=>L.a25p[i]),backgroundColor:C25},
+  {type:'line',label:'Meta',data:idx.map(()=>META),borderColor:'#C0392B',borderDash:[6,4],pointRadius:0,borderWidth:2,hidden:false}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,scales:{x:{min:0,max:100}},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}}}});
+ // gráfico B: detalle
+ const sel=document.getElementById('d_'+key);sel.value=S.det;
+ sel.onchange=()=>{S.det=sel.value;renderLevel(key)};
+ let labels,d1,d2,title;
+ if(S.det==='all'){labels=L.mats;d1=L.a26p;d2=L.a25p}
+ else if(S.det[0]==='c'){const j=+S.det.slice(1);labels=L.mats;d1=L.a26.map(r=>r[j]);d2=L.a25.map(r=>r[j])}
+ else{const i=+S.det.slice(1);labels=L.cursos;d1=L.a26[i];d2=L.a25[i]}
+ chart('b_'+key,{type:'bar',data:{labels,datasets:[{label:String(cfg.g26),data:d1,backgroundColor:d1.map(v=>LVC[lvIdx(v)]??C26)},{label:String(cfg.g25),data:d2,backgroundColor:C25},
+  {type:'line',label:'Meta',data:labels.map(()=>META),borderColor:'#C0392B',borderDash:[6,4],pointRadius:0,borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:100}},plugins:{legend:{labels:{filter:i=>i.text!==String(cfg.g26)||true}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}}}});
+}
+RENDER.primaria=()=>renderLevel('primaria');RENDER.secundaria=()=>renderLevel('secundaria');
+
+/* ---------- MEJORES ESTUDIANTES ---------- */
+const campoDe=c=>{const m=/\(([^)]+)\)\s*$/.exec(c||'');return m?m[1]:'—'};
+const SF={nivel:'',curso:'',campo:'',q:''};
+RENDER.estudiantes=()=>{
+ const el=document.getElementById('estudiantes'),T=D.top;
+ const all=T.cursos.map(r=>({...r,campo:campoDe(r.colegio)}));
+ const campos=[...new Set(all.map(r=>r.campo))].sort(),cursos=[...new Set(all.map(r=>r.curso))];
+ const pods=a=>`<div class="pod">${a.map((r,i)=>`<div class="medal"><div class="pl">${['🥇','🥈','🥉'][i]||'🏅'}</div><div class="nm">${esc(r.nombre)}</div><div class="n">${fmt(r.nota)}</div><div class="cl">${esc(r.colegio)}<br>${esc(r.curso)} · paralelo ${esc(r.par)}</div></div>`).join('')}</div>`;
+ const list=a=>`<div class="tw"><table><thead><tr><th>Puesto</th><th>Estudiante</th><th>Curso</th><th>Colegio</th><th>Par.</th><th>Nota</th></tr></thead><tbody>${a.map(r=>`<tr><td>${r.puesto}</td><td class="tl">${esc(r.nombre)}</td><td>${esc(r.curso)}</td><td class="tl">${esc(r.colegio)}</td><td>${esc(r.par)}</td><td style="${score(r.nota)}"><b>${fmt(r.nota)}</b></td></tr>`).join('')}</tbody></table></div>`;
+ el.innerHTML=`<h2>Mejores estudiantes</h2>
+ <div class="card"><h3>Top 3 de la unión (Primaria y Secundaria)</h3>${pods(T.union3)}</div>
+ <div class="grid k2" style="margin-top:14px"><div class="card"><h3>Mejores 5 de Primaria</h3>${list(T.pri5)}</div><div class="card"><h3>Mejores 5 de Secundaria</h3>${list(T.sec5)}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Top 3 de cada curso</h3>
+  <div class="tools"><select id="fn"><option value="">Todos los niveles</option><option>PRIMARIA</option><option>SECUNDARIA</option></select>
+  <select id="fc"><option value="">Todos los cursos</option>${cursos.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+  <select id="fk"><option value="">Todos los campos</option>${campos.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+  <input type="search" id="fq" placeholder="Buscar estudiante o colegio…"><span class="note" id="fcount" style="margin:0"></span></div>
+  <div class="tw"><table id="tt"></table></div></div>
+ <div class="grid k2" style="margin-top:14px"><div class="card"><h3>Mejores estudiantes por campo</h3><div class="note" style="margin:-4px 0 6px">Cantidad de estudiantes del Top 3 de curso, según el filtro</div><div class="ch"><canvas id="c4"></canvas></div></div>
+ <div class="card"><h3>Mejores estudiantes por colegio</h3><div class="ch"><canvas id="c5"></canvas></div></div></div>`;
+ const q=id=>document.getElementById(id);
+ q('fn').value=SF.nivel;q('fc').value=SF.curso;q('fk').value=SF.campo;q('fq').value=SF.q;
+ const upd=()=>{SF.nivel=q('fn').value;SF.curso=q('fc').value;SF.campo=q('fk').value;SF.q=q('fq').value;
+  const f=all.filter(r=>(!SF.nivel||r.nivel===SF.nivel)&&(!SF.curso||r.curso===SF.curso)&&(!SF.campo||r.campo===SF.campo)&&(!SF.q||(r.nombre+' '+r.colegio).toLowerCase().includes(SF.q.toLowerCase())));
+  q('fcount').textContent=f.length+' de '+all.length+' estudiantes';
+  q('tt').innerHTML=f.length?`<thead><tr><th>Nivel</th><th>Curso</th><th>Puesto</th><th>Estudiante</th><th>Colegio</th><th>Par.</th><th>Nota</th><th>Nivel alcanzado</th></tr></thead><tbody>${f.map(r=>`<tr><td>${esc(r.nivel)}</td><td>${esc(r.curso)}</td><td>${r.puesto}</td><td class="tl">${esc(r.nombre)}</td><td class="tl">${esc(r.colegio)}</td><td>${esc(r.par)}</td><td style="${score(r.nota)}"><b>${fmt(r.nota)}</b></td><td>${badge(r.nota)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Sin resultados para este filtro</td></tr></tbody>';
+  const cnt=(k)=>{const m={};f.forEach(r=>m[r[k]]=(m[r[k]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const a=cnt('campo'),b=cnt('colegio').slice(0,12);
+  chart('c4',{type:'bar',data:{labels:a.map(x=>x[0]),datasets:[{label:'Estudiantes',data:a.map(x=>x[1]),backgroundColor:C26}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{precision:0}}}}});
+  chart('c5',{type:'bar',data:{labels:b.map(x=>x[0]),datasets:[{label:'Estudiantes',data:b.map(x=>x[1]),backgroundColor:'#2E75B6'}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}}}}});
+ };
+ ['fn','fc','fk'].forEach(i=>q(i).onchange=upd);q('fq').oninput=upd;upd();
+};
+
+/* ---------- CONTROL Y CONFIGURACIÓN ---------- */
+RENDER.control=()=>{
+ const el=document.getElementById('control');
+ const okAll=D.ctrl.every(r=>r.estado==='OK');
+ el.innerHTML=`<h2>Control de calidad y configuración</h2>
+ <div class="grid k3">
+  ${kpi('Estado general',okAll?'<span class="ok">✔ Todo en OK</span>':'<span class="rev">Hay cursos por revisar</span>',D.ctrl.filter(r=>r.estado==='OK').length+' de '+D.ctrl.length+' cursos completos')}
+  ${kpi('Unión',esc(cfg.union),'Sigla: '+esc(cfg.sigla))}
+  ${kpi('Gestiones comparadas',cfg.g26+' vs '+cfg.g25,'Meta institucional: '+META+'%')}
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Revisión por curso</h3><div class="tw"><table><thead><tr><th>Nivel</th><th>Curso</th><th>Promedios esperados</th><th>Ingresados (${cfg.g26})</th><th>Faltantes</th><th>Ingresados (${cfg.g25})</th><th>Fuera de 0–100</th><th>N.º estudiantes faltante</th><th>Top 3 incompleto</th><th>Estado</th></tr></thead><tbody>
+ ${D.ctrl.map(r=>`<tr><td class="tl">${esc(r.nivel)}</td><td class="tl">${esc(r.curso)}</td><td>${r.esp}</td><td>${r.act}</td><td>${r.falt}</td><td>${r.ant}${r.ant<r.esp?' <span class="note" title="Materias nuevas sin dato anterior">*</span>':''}</td><td>${r.fuera}</td><td>${r.nest}</td><td>${r.top}</td><td class="${r.estado==='OK'?'ok':'rev'}">${esc(r.estado)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="note">* En Primaria hay una materia (Técnica Tecnología) sin dato de ${cfg.g25}; por eso no entra en la variación.</div></div>
+ <div class="grid k2" style="margin-top:14px">
+  <div class="card"><h3>Escala de niveles</h3><table><thead><tr><th>Nivel</th><th>Desde (%)</th><th>Hasta (%)</th></tr></thead><tbody>${LV.map((l,i)=>`<tr><td class="tl"><span class="badge b${i}">${esc(l.nombre)}</span></td><td>${l.desde}</td><td>${l.hasta==null?'–':fmt(l.hasta,1)}</td></tr>`).join('')}</tbody></table>
+  <div class="note">Todos los promedios usan esta escala. Umbral de riesgo: En desarrollo aceptable.</div></div>
+  <div class="card"><h3>Materias evaluadas</h3><div class="grid k2"><div><b>Primaria</b><ul>${cfg.matPri.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div><div><b>Secundaria</b><ul>${cfg.matSec.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Cómo leer este informe</h3><ul class="concl"><li>• El promedio de cada nivel es el promedio simple de sus cursos y el general es el promedio de los dos niveles. El N.º de estudiantes es solo informativo.</li><li>• La variación compara solo las materias con dato en ambas gestiones.</li><li>• Brecha vs meta = promedio – meta institucional (la meta se puede cambiar arriba).</li></ul></div>`;
+};
+
+/* ---------- inicio ---------- */
+document.getElementById('ttl').textContent='Resultados de '+cfg.union;
+document.getElementById('sub').textContent='Informe de Unión · Primaria y Secundaria · Gestión '+cfg.g26+' vs '+cfg.g25;
+document.getElementById('foot').textContent='Fuente: Informe Primaria y Secundaria – '+cfg.union+' ('+cfg.sigla+'). Los datos del dashboard provienen del documento Excel adjunto; la meta es editable arriba para explorar escenarios.';
+const mi=document.getElementById('meta');mi.value=META;
+mi.oninput=()=>{const v=parseFloat(mi.value);if(isNaN(v))return;META=Math.max(0,Math.min(100,v));const cur=location.hash.slice(1)||'resumen';RENDER[cur]&&RENDER[cur]()};
+show(location.hash.slice(1)||'resumen');
+</script>
+</body>
+</html>

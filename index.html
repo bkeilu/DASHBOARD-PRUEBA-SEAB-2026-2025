@@ -148,7 +148,8 @@ function tbl(t,o={}){
     const isVarRow=/variaci/i.test(lab);
     const tot=/^(PROMEDIO FINAL|VARIACIÓN (COMPARABLE|PROMEDIO)|CAMPO|NIVEL |CONSOLIDADO|UNIÓN|TOP 3)/i.test(lab)||/GENERAL/i.test(lab);
     const clk=o.click&&o.click(row);
-    out+='<tr'+(tot?' class="tot"':'')+(clk?' class="clk'+(tot?' tot':'')+'" data-go="'+esc(clk)+'"':'')+'>';
+    const rbg=o.rowBg?o.rowBg(row):null;
+    out+='<tr'+(rbg?' style="background:'+rbg+'"':'')+(tot?' class="tot"':'')+(clk?' class="clk'+(tot?' tot':'')+'" data-go="'+esc(clk)+'"':'')+'>';
     row.forEach((c,j)=>{
       let k=kinds[j], s='', st='', cl='';
       if(j===0){ out+='<td class="l">'+esc(c)+'</td>'; return; }
@@ -282,7 +283,41 @@ function entityView(sig){
     const panes=cursos.map(c=>{const mx=mats[c];return '<h3>'+esc(c)+' – resultados por materia y '+child+'</h3>'+tbl(matTable(mx,26,isU?'Promedio unión 2026':'Promedio campo 2026'))+'<h4>Gestión 2025</h4>'+tbl(matTable(mx,25,isU?'Promedio unión 2025':'Promedio campo 2025'))});
     h+=sec('Detalle por curso y '+child+' – '+LV[L].name, tabs('mx'+L,cursos.map(short),panes));
   });
-  h+=sec('Mejores estudiantes – Top 3 y mejores del nivel', d.top.map((t,i)=>T(t.t?t:{...t,t:['Top 3 por curso','Mejores 5 de primaria','Mejores 5 de secundaria','Top 3 general'][i]||''},{noheat:true})).join(''));
+  const tops=d.top.map(t=>({...t,r:t.r.map(r=>r.slice())}));
+  {
+    const pool100=(isU?SIGS:[sig]).flatMap(s=>D[s].mejores.map(x=>({...x,campo:s}))).filter(x=>isn(x.nota)&&x.nota>=99.995);
+    const t0=tops[0], ix=n=>t0.h.findIndex(x=>new RegExp('^'+n,'i').test(String(x)));
+    const iC=ix('Curso'),iE=ix('Estudiante'),iCo=ix('Colegio'),iP=ix('Puesto'),iN=ix('Nota'),iPa=ix('Paralelo'),iNi=ix('Nivel alcanzado'),iNv=ix('Nivel$');
+    pool100.sort((a,b)=>a.campo.localeCompare(b.campo)||String(a.colegio).localeCompare(String(b.colegio))||String(a.est).localeCompare(String(b.est))).forEach(x=>{
+      if(t0.r.some(r=>r[iC]===x.curso&&r[iE]===x.est)) return;
+      const row=t0.h.map(()=>null); row[0]=x.nivel==='PRI'?'PRIMARIA':'SECUNDARIA';
+      if(iNv>=0) row[iNv]=row[0]; row[iC]=x.curso; row[iP]=1; row[iE]=x.est; row[iCo]=isU?x.colegio+' ('+x.campo+')':x.colegio; row[iPa]=x.par; row[iN]=x.nota; if(iNi>=0) row[iNi]='Desarrollo pleno';
+      let last=-1,firstLow=-1; t0.r.forEach((r,i)=>{ if(r[iC]===x.curso){ last=i; if(firstLow<0&&isn(r[iN])&&r[iN]<99.995) firstLow=i; } });
+      const pos=firstLow>=0?firstLow:(last>=0?last+1:t0.r.length);
+      t0.r.splice(pos,0,row);
+    });
+  }
+  {
+    const pool=(isU?SIGS:[sig]).flatMap(s=>D[s].mejores.map(x=>({...x,campo:s}))).filter(x=>isn(x.nota)&&x.nota>=99.995);
+    for(let ti=1;ti<tops.length;ti++){
+      const t=tops[ti], T0=(t.t||'').toUpperCase(); const fil=(T0.includes('PRIMARIA')&&T0.includes('SECUNDARIA'))?null:T0.includes('PRIMARIA')?'PRI':T0.includes('SECUNDARIA')?'SEC':null;
+      const ix=n=>t.h.findIndex(x=>new RegExp('^'+n,'i').test(String(x)));
+      const iC=ix('Curso'),iE=ix('Estudiante'),iCo=ix('Colegio'),iP=ix('Puesto'),iN=ix('Nota'),iPa=ix('Paralelo'),iNi=ix('Nivel alcanzado'),iNv=ix('Nivel$');
+      if(!isn(iN)||iN<0) continue;
+      pool.filter(x=>!fil||x.nivel===fil).sort((a,b)=>a.campo.localeCompare(b.campo)||String(a.colegio).localeCompare(String(b.colegio))||String(a.est).localeCompare(String(b.est))).forEach(x=>{
+        if(t.r.some(r=>r[iC]===x.curso&&r[iE]===x.est)) return;
+        const row=t.h.map(()=>null); row[0]=x.nivel==='PRI'?'PRIMARIA':'SECUNDARIA';
+        if(iNv>=0) row[iNv]=row[0]; row[iC]=x.curso; row[iP]=1; row[iE]=x.est; row[iCo]=isU?x.colegio+' ('+x.campo+')':x.colegio; row[iPa]=x.par; row[iN]=x.nota; if(iNi>=0) row[iNi]='Desarrollo pleno';
+        t.r.push(row);
+      });
+      t.r=t.r.map((r,i)=>({r,i})).sort((a,b)=>(b.r[iN]-a.r[iN])||(a.i-b.i)).map(o=>o.r);
+      t.r.forEach((r,i)=>{ r[iP]= i>0&&Math.abs(t.r[i-1][iN]-r[iN])<0.005? t.r[i-1][iP] : i+1; });
+    }
+  }
+  const CC={'4TO DE PRIMARIA':'#dbeafe','5TO DE PRIMARIA':'#ffe3d3','6TO DE PRIMARIA':'#e3e7ee','1RO DE SECUNDARIA':'#fde6c4','2DO DE SECUNDARIA':'#e7ddf6','3RO DE SECUNDARIA':'#d3f0f3','4TO DE SECUNDARIA':'#fff3b8','5TO DE SECUNDARIA':'#d6f2cc','6TO DE SECUNDARIA':'#fbd3e4'};
+  const cursoRow=t=>{ const iC=t.h.findIndex(x=>/^Curso/i.test(String(x))); return row=>CC[row[iC]]||null; };
+  const leg='<div class="legend">'+Object.keys(CC).map(k=>'<span><i style="background:'+CC[k]+';border:1px solid #b8c0d0"></i>'+esc(short(k))+'</span>').join('')+'</div><div class="note">Cada curso tiene su propio color para ubicar los datos más rápido.</div>';
+  h+=sec('Mejores estudiantes – Top 3 y mejores del nivel (se incluyen todos los estudiantes con nota 100)', leg+tops.map((t,i)=>{const tt=t.t?t:{...t,t:['Top 3 por curso','Mejores 5 de primaria','Mejores 5 de secundaria','Top 3 general'][i]||''}; return (tt.t?'<h4>'+esc(tt.t.trim())+'</h4>':'')+tbl(tt,{noheat:true,rowBg:cursoRow(tt)});}).join(''));
   {
     const pool=(isU?SIGS:[sig]).flatMap(s=>D[s].mejores.map(x=>({...x,campo:s})));
     const h100=pool.filter(x=>isn(x.nota)&&x.nota>=99.995).sort((a,b)=>(a.nivel<b.nivel?1:-1)||String(a.curso).localeCompare(String(b.curso))||a.campo.localeCompare(b.campo)||String(a.colegio).localeCompare(String(b.colegio))||String(a.est).localeCompare(String(b.est)));
